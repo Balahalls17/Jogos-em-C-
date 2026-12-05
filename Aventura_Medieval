@@ -1,0 +1,140 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+struct Item {
+    char nome[20];
+    int bonus;
+};
+
+void verStatus(int vida, int ouro, struct Item bolsa[]) {
+    int i;
+    printf("\n--- STATUS ---\n");
+    printf("Vida: %d | Ouro: %d\n", vida, ouro);
+    printf("Itens na bolsa:\n");
+    for (i = 0; i < 2; i++) {
+        printf("%d - %s (Bonus: +%d)\n", i + 1, bolsa[i].nome, bolsa[i].bonus);
+    }
+}
+
+void verMapa(int mapa[2][2]) {
+    int i, j;
+    printf("\n--- MAPA (0 = Livre | 1 = Explorado) ---\n");
+    for (i = 0; i < 2; i++) {
+        for (j = 0; j < 2; j++) {
+            printf(" [%d] ", mapa[i][j]);
+        }
+        printf("\n");
+    }
+}
+
+void treinar(int *ouro, struct Item bolsa[]) {
+    if (*ouro >= 10) {
+        *ouro = *ouro - 10;
+        bolsa[0].bonus = bolsa[0].bonus + 5;
+        printf("\nVoce afiou sua espada! Bonus aumentado para +%d.\n", bolsa[0].bonus);
+    } else {
+        printf("\nOuro insuficiente! Precisa de 10 moedas.\n");
+    }
+}
+
+void explorar(int mapa[2][2], int *vida, int *ouro, int *venceu, struct Item bolsa[]) {
+    int area;
+    printf("\nEscolha uma area para explorar (1 a 4):\n");
+    printf("1 - Floresta\n2 - Caverna\n3 - Vila Abandonada\n4 - Castelo\n");
+    printf("Area: ");
+    scanf("%d", &area);
+
+    if (area == 1) {
+        if (mapa[0][0] == 1) {
+            printf("Voce ja explorou a Floresta.\n");
+        } else {
+            mapa[0][0] = 1;
+            *ouro = *ouro + 15;
+            printf("Voce achou um bau na Floresta! Ganhou 15 de ouro.\n");
+        }
+    } else if (area == 2) {
+        if (mapa[0][1] == 1) {
+            printf("Voce ja explorou a Caverna.\n");
+        } else {
+            mapa[0][1] = 1;
+            int dano = 30 - bolsa[1].bonus;
+            *vida = *vida - dano;
+            printf("Um Goblin atacou na Caverna! Voce perdeu %d de vida.\n", dano);
+        }
+    } else if (area == 3) {
+        if (mapa[1][0] == 1) {
+            printf("Voce ja explorou a Vila.\n");
+        } else {
+            mapa[1][0] = 1;
+            *vida = *vida + 20;
+            printf("Voce achou uma pocao na Vila! Ganhou 20 de vida.\n");
+        }
+    } else if (area == 4) {
+        mapa[1][1] = 1;
+        printf("Voce derrotou o Dragao do Castelo e achou o Tesouro Real!\n");
+        *venceu = 1;
+    } else {
+        printf("Area invalida!\n");
+    }
+}
+
+int main() {
+    struct Item bolsa[2] = {
+        {"Espada", 5},
+        {"Escudo", 10}
+    };
+
+    int mapa[2][2] = {
+        {0, 0},
+        {0, 0}
+    };
+
+    int vida = 100;
+    int ouro = 10;
+    int venceu = 0;
+    int opcao;
+
+    printf("=== AVENTURA MEDIEVAL ===\n");
+
+    do {
+        printf("\n1 - Ver Status\n");
+        printf("2 - Ver Mapa\n");
+        printf("3 - Explorar Area\n");
+        printf("4 - Melhorar Espada (10 ouros)\n");
+        printf("0 - Sair\n");
+        printf("Escolha: ");
+        scanf("%d", &opcao);
+
+        switch (opcao) {
+            case 1:
+                verStatus(vida, ouro, bolsa);
+                break;
+            case 2:
+                verMapa(mapa);
+                break;
+            case 3:
+                explorar(mapa, &vida, &ouro, &venceu, bolsa);
+                break;
+            case 4:
+                treinar(&ouro, bolsa);
+                break;
+            case 0:
+                printf("Fim de jogo.\n");
+                break;
+            default:
+                printf("Opcao invalida!\n");
+        }
+
+        if (venceu == 1) {
+            printf("\nPARABENS! Voce venceu o jogo!\n");
+            break;
+        }
+        if (vida <= 0) {
+            printf("\nGAME OVER! Sua vida acabou.\n");
+            break;
+        }
+
+    } while (opcao != 0);
+
+    return 0;
+}
